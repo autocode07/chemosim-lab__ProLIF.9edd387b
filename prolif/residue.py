@@ -163,86 +163,59 @@ class ResidueGroup(UserDict):
     """
 
     def __init__(self, residues: List[Residue]):
-        self._residues = np.asarray(residues, dtype=object)
-        resinfo = [
-            (r.resid.name, r.resid.number, r.resid.chain) for r in self._residues
-        ]
-        try:
-            name, number, chain = zip(*resinfo)
-        except ValueError:
-            self.name = np.array([], dtype=object)
-            self.number = np.array([], dtype=np.uint8)
-            self.chain = np.array([], dtype=object)
-        else:
-            self.name = np.asarray(name, dtype=object)
-            self.number = np.asarray(number, dtype=np.uint16)
-            self.chain = np.asarray(chain, dtype=object)
-        super().__init__([(r.resid, r) for r in self._residues])
+        """Initialize ResidueGroup with a list of residues"""
+        super().__init__()
+        self._residues = residues
+        # Populate the dictionary with ResidueId as keys
+        for residue in residues:
+            self.data[residue.resid] = residue
 
     def __getitem__(self, key):
-        # bool is a subclass of int but shouldn't be used here
-        if isinstance(key, bool):
-            raise KeyError(
-                "Expected a ResidueId, int, or str, "
-                f"got {type(key).__name__!r} instead"
-            )
+        """Get residue by ResidueId, string, or index"""
+        # If key is an integer, treat as index
         if isinstance(key, int):
             return self._residues[key]
+        # If key is a string, convert to ResidueId
         elif isinstance(key, str):
-            key = ResidueId.from_string(key)
-            return self.data[key]
+            resid = ResidueId.from_string(key)
+            return self.data[resid]
+        # If key is ResidueId, use directly
         elif isinstance(key, ResidueId):
             return self.data[key]
-        raise KeyError(
-            "Expected a ResidueId, int, or str, " f"got {type(key).__name__!r} instead"
-        )
+        else:
+            raise KeyError(f"Invalid key type: {type(key)}")
 
     def select(self, mask):
-        """Locate a subset of a ResidueGroup based on a boolean mask
+        """Locate a subset of a ResidueGroup based on a boolean mask"""
+        if not isinstance(mask, np.ndarray) or mask.dtype != bool:
+            raise TypeError("Mask must be a boolean numpy array")
+        if len(mask) != len(self._residues):
+            raise ValueError("Mask length must match number of residues")
+        
+        selected_residues = [residue for i, residue in enumerate(self._residues) if mask[i]]
+        return ResidueGroup(selected_residues)
 
-        Parameters
-        ----------
-        mask : numpy.ndarray
-            A 1D array of ``dtype=bool`` with the same length as the number of
-            residues in the ResidueGroup. The mask should be constructed by
-            using conditions on the "name", "number", and "chain" residue
-            attributes as defined in the :class:`~prolif.residue.ResidueId`
-            class
-
-        Returns
-        -------
-        rg : prolif.residue.ResidueGroup
-            A subset of the original ResidueGroup
-
-        Examples
-        --------
-        ::
-
-            >>> rg
-            <prolif.residue.ResidueGroup with 200 residues at 0x7f9a68719ac0>
-            >>> rg.select(rg.chain == "A")
-            <prolif.residue.ResidueGroup with 42 residues at 0x7fe3fdb86ca0>
-            >>> rg.select((10 <= rg.number) & (rg.number < 30))
-            <prolif.residue.ResidueGroup with 20 residues at 0x7f5f3c69aaf0>
-            >>> rg.select((rg.chain == "B") & (np.isin(rg.name, ["ASP", "GLU"])))
-            <prolif.residue.ResidueGroup with 3 residues at 0x7f5f3c510c70>
-
-        As seen in these examples, you can combine masks with different
-        operators, similarly to numpy boolean indexing or pandas
-        :meth:`~pandas.DataFrame.loc` method
-
-            * AND --> ``&``
-            * OR --> ``|``
-            * XOR --> ``^``
-            * NOT --> ``~``
-
-        """
-        return ResidueGroup(self._residues[mask])
-
-    def __repr__(self):  # pragma: no cover
+    def __repr__(self):
+        """Return string representation of ResidueGroup"""
         name = ".".join([self.__class__.__module__, self.__class__.__name__])
         return f"<{name} with {self.n_residues} residues at {id(self):#x}>"
 
     @property
     def n_residues(self):
-        return len(self)
+        """Return number of residues in the group"""
+        return len(self._residues)
+
+    @property
+    def name(self):
+        """Return numpy array of residue names"""
+        return np.array([residue.resid.name for residue in self._residues])
+
+    @property
+    def number(self):
+        """Return numpy array of residue numbers"""
+        return np.array([residue.resid.number for residue in self._residues])
+
+    @property
+    def chain(self):
+        """Return numpy array of chain identifiers"""
+        return np.array([residue.resid.chain for residue in self._residues])
