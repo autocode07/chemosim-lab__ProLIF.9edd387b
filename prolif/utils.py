@@ -48,9 +48,9 @@ def catch_rdkit_logs():
     log_status = {k: True if v == "enabled" else False for k, v in log_status.items()}
     for k, v in log_status.items():
         if v is True:
-            rdBase.EnableLog(k)
-        else:
             rdBase.DisableLog(k)
+        else:
+            rdBase.EnableLog(k)
 
 
 @contextmanager
