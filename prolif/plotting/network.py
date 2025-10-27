@@ -787,16 +787,13 @@ class LigNetwork:
     @requires("IPython.display")
     def show(self, filename, **kwargs):
         """Save the network as HTML and display the resulting file"""
-        html = self._get_html(**kwargs)
-        with open(filename, "w") as f:
-            f.write(html)
-        iframe = (
-            '<iframe width="{width}" height="{height}" frameborder="0" '
-            'src="{filename}"></iframe>'
-        )
-        return HTML(
-            iframe.format(width=self.width, height=self.height, filename=filename)
-        )
+        from IPython.display import IFrame
+    
+        # Save the network to the specified file
+        self.save(filename, **kwargs)
+    
+        # Display the saved HTML file in an IFrame
+        return IFrame(filename, width=self.width, height=self.height)
 
     def save(self, fp, **kwargs):
         """Save the network to an HTML file
