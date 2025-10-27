@@ -579,19 +579,19 @@ class LigNetwork:
             node["shape"] = "ellipse"
 
     def _make_graph_data(self):
-        """Prepares the nodes and edges"""
-        self.exclude = []
-        self.nodes = {}
-        self.edges = []
         # show residues
         self._make_interactions()
+        self._patch_hydrogens()
+        self.nodes = list(self.nodes.values())
+        for bond in self.mol.GetBonds():
+            self._make_lig_edge(bond)
+        """Prepares the nodes and edges"""
         # show ligand
         for atom in self.mol.GetAtoms():
             self._make_lig_node(atom)
-        for bond in self.mol.GetBonds():
-            self._make_lig_edge(bond)
-        self._patch_hydrogens()
-        self.nodes = list(self.nodes.values())
+        self.exclude = []
+        self.edges = []
+        self.nodes = {}
 
     def _get_js(self, width="100%", height="500px", div_id="mynetwork", fontsize=20):
         """Returns the JavaScript code to draw the network"""
