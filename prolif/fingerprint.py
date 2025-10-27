@@ -176,8 +176,6 @@ class Fingerprint:
             raise NameError(f"Unknown interaction(s): {', '.join(unk)}")
         # add interaction methods
         for name, interaction_cls in _INTERACTIONS.items():
-            if name.startswith("_") or name == "Interaction":
-                continue
             interaction = interaction_cls()
             setattr(self, name.lower(), interaction)
             if name in interactions:
