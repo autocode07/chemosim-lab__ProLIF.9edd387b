@@ -156,10 +156,6 @@ class Interaction(metaclass=_InteractionMeta):
         """Invert the role of the ligand and protein components in the dict returned
         by :meth:`~Interaction.metadata`."""
         if metadata is not None:
-            metadata["indices"]["protein"], metadata["indices"]["ligand"] = (
-                metadata["indices"]["ligand"],
-                metadata["indices"]["protein"],
-            )
             (
                 metadata["parent_indices"]["protein"],
                 metadata["parent_indices"]["ligand"],
