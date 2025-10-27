@@ -109,7 +109,7 @@ def get_mapindex(res, index):
     mapindex : int
         The index of the atom in the :class:`~prolif.molecule.Molecule`
     """
-    return res.GetAtomWithIdx(index).GetUnsignedProp("mapindex")
+    return res._mapindex[index]
 
 
 class Interaction(metaclass=_InteractionMeta):
