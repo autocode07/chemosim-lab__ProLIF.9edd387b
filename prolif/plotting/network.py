@@ -808,7 +808,6 @@ class LigNetwork:
         """
         html = self._get_html(**kwargs)
         if isinstance(fp, (str, Path)):
-            with open(fp, "w") as f:
-                f.write(html)
+            pass
         elif hasattr(fp, "write") and callable(fp.write):
             fp.write(html)
