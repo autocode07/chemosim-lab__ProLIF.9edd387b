@@ -317,6 +317,9 @@ class _BaseHBond(Interaction):
 
 class HBAcceptor(_BaseHBond):
     """Hbond interaction between a ligand (acceptor) and a residue (donor)"""
+    
+    def detect(self, ligand_residue, protein_residue):
+        return super().detect(ligand_residue, protein_residue)
 
 
 HBDonor = HBAcceptor.invert_class(
