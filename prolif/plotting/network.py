@@ -593,33 +593,53 @@ class LigNetwork:
         self._patch_hydrogens()
         self.nodes = list(self.nodes.values())
 
-    def _get_js(self, width="100%", height="500px", div_id="mynetwork", fontsize=20):
+    def _get_js(self, width='100%', height='500px', div_id='mynetwork', fontsize=20):
         """Returns the JavaScript code to draw the network"""
         self.width = width
         self.height = height
+        self.div_id = div_id
+    
+        # Generate the graph data (nodes and edges)
         self._make_graph_data()
+    
+        # Create options for the vis.js network
         options = {
-            "width": width,
-            "height": height,
-            "nodes": {
-                "font": {"size": fontsize},
-            },
             "physics": {
+                "enabled": True,
+                "stabilization": {"iterations": 100},
                 "barnesHut": {
-                    "avoidOverlap": self._avoidOverlap,
+                    "gravitationalConstant": -2000,
+                    "centralGravity": 0.1,
+                    "springLength": 200,
                     "springConstant": self._springConstant,
+                    "damping": 0.3,
+                    "avoidOverlap": self._avoidOverlap
                 }
             },
+            "nodes": {
+                "font": {"size": fontsize}
+            },
+            "edges": {
+                "font": {"size": fontsize}
+            },
+            "interaction": {
+                "hover": True,
+                "tooltipDelay": 200
+            }
         }
-        options.update(self.options)
-        js = self._JS_TEMPLATE % dict(
-            div_id=div_id,
-            nodes=json.dumps(self.nodes),
-            edges=json.dumps(self.edges),
-            options=json.dumps(options),
-        )
-        js += self._get_legend()
-        return js
+    
+        # Generate the JavaScript code using the template
+        js_code = self._JS_TEMPLATE % {
+            'nodes': json.dumps(self.nodes),
+            'edges': json.dumps(self.edges),
+            'div_id': div_id,
+            'options': json.dumps(options)
+        }
+    
+        # Add legend functionality
+        legend_code = self._get_legend()
+    
+        return js_code + legend_code
 
     def _get_html(self, **kwargs):
         """Returns the HTML code to draw the network"""
