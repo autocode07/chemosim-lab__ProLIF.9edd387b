@@ -667,7 +667,7 @@ class LigNetwork:
         if all("px" in h for h in [self.height, height]):
             h1 = int(re.findall(r"(\d+)\w+", self.height)[0])
             h2 = int(re.findall(r"(\d+)\w+", height)[0])
-            self.height = f"{h1+h2}px"
+            self.height = f"{h2+h1}px"
         return """
         legend_buttons = %(buttons)s;
         legend = document.getElementById('%(div_id)s');
