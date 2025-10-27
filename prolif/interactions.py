@@ -549,63 +549,6 @@ class _BasePiStacking(Interaction):
         self.edge = False
         self.ring_radius = 1.7
 
-    def detect(self, ligand, residue):
-        for pi_rings in product(self.pi_ring, repeat=2):
-            res_matches = residue.GetSubstructMatches(pi_rings[0])
-            lig_matches = ligand.GetSubstructMatches(pi_rings[1])
-            if not (lig_matches and res_matches):
-                continue
-            for lig_match, res_match in product(lig_matches, res_matches):
-                lig_pi_coords = ligand.xyz[list(lig_match)]
-                lig_centroid = Geometry.Point3D(*get_centroid(lig_pi_coords))
-                res_pi_coords = residue.xyz[list(res_match)]
-                res_centroid = Geometry.Point3D(*get_centroid(res_pi_coords))
-                cdist = lig_centroid.Distance(res_centroid)
-                if cdist > self.centroid_distance:
-                    continue
-                # ligand
-                lig_normal = get_ring_normal_vector(lig_centroid, lig_pi_coords)
-                # residue
-                res_normal = get_ring_normal_vector(res_centroid, res_pi_coords)
-                plane_angle = lig_normal.AngleTo(res_normal)
-                if not angle_between_limits(plane_angle, *self.plane_angle, ring=True):
-                    continue
-                c1c2 = lig_centroid.DirectionVector(res_centroid)
-                c2c1 = res_centroid.DirectionVector(lig_centroid)
-                n1c1c2 = lig_normal.AngleTo(c1c2)
-                n2c2c1 = res_normal.AngleTo(c2c1)
-                if not (
-                    angle_between_limits(
-                        n1c1c2, *self.normal_to_centroid_angle, ring=True
-                    )
-                    or angle_between_limits(
-                        n2c2c1, *self.normal_to_centroid_angle, ring=True
-                    )
-                ):
-                    continue
-                if self.edge:
-                    # look for point of intersection between both ring planes
-                    intersect = self._get_intersect_point(
-                        lig_normal, lig_centroid, res_normal, res_centroid
-                    )
-                    if intersect is None:
-                        continue
-                    # check if intersection point falls ~within plane ring
-                    intersect_dist = min(
-                        lig_centroid.Distance(intersect),
-                        res_centroid.Distance(intersect),
-                    )
-                    if intersect_dist > self.ring_radius:
-                        continue
-                return self.metadata(
-                    ligand,
-                    residue,
-                    lig_match,
-                    res_match,
-                    distance=cdist,
-                    angle=np.degrees(plane_angle),
-                )
-
     @staticmethod
     def _get_intersect_point(
         plane_normal,
