@@ -419,26 +419,6 @@ class LigNetwork:
         )
         self.nodes[idx] = node
 
-    def _make_lig_edge(self, bond):
-        """Prepare ligand bonds"""
-        idx = [bond.GetBeginAtomIdx(), bond.GetEndAtomIdx()]
-        if any(i in self.exclude for i in idx):
-            return
-        btype = bond.GetBondTypeAsDouble()
-        if btype == 1:
-            self.edges.append(
-                {
-                    "from": idx[0],
-                    "to": idx[1],
-                    "color": self._bond_color,
-                    "physics": False,
-                    "group": "ligand",
-                    "width": 4,
-                }
-            )
-        else:
-            self._make_non_single_bond(idx, btype)
-
     def _make_non_single_bond(self, ids, btype, bdist=0.06, dash=[10]):
         """Prepare double, triple and aromatic bonds"""
         xyz = self.xyz[ids]
@@ -770,18 +750,6 @@ class LigNetwork:
         legend.appendChild(div_interactions);
         """ % dict(
             div_id="networklegend", buttons=json.dumps(buttons)
-        )
-
-    @requires("IPython.display")
-    def display(self, **kwargs):
-        """Prepare and display the network"""
-        html = self._get_html(**kwargs)
-        iframe = (
-            '<iframe width="{width}" height="{height}" frameborder="0" '
-            'srcdoc="{doc}"></iframe>'
-        )
-        return HTML(
-            iframe.format(width=self.width, height=self.height, doc=escape(html))
         )
 
     @requires("IPython.display")
