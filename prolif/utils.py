@@ -62,7 +62,8 @@ def catch_warning(**kwargs):
 
 def get_centroid(coordinates):
     """Centroid for an array of XYZ coordinates"""
-    return np.mean(coordinates, axis=0)
+    centroid_coords = np.mean(coordinates, axis=0)
+    return Point3D(*centroid_coords)
 
 
 def get_ring_normal_vector(centroid, coordinates):
