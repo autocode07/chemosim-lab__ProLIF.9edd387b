@@ -155,16 +155,6 @@ def split_mol_by_residues(mol):
         for frag in GetMolFrags(res, asMols=True, sanitizeFrags=False):
             # count number of unique residues in the fragment
             resids = {a.GetIdx(): ResidueId.from_atom(a) for a in frag.GetAtoms()}
-            if len(set(resids.values())) > 1:
-                # split on peptide bonds
-                bonds = [
-                    b.GetIdx() for b in frag.GetBonds() if is_peptide_bond(b, resids)
-                ]
-                mols = FragmentOnBonds(frag, bonds, addDummies=False)
-                mols = GetMolFrags(mols, asMols=True, sanitizeFrags=False)
-                residues.extend(mols)
-            else:
-                residues.append(frag)
     return residues
 
 
